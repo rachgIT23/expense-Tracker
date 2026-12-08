@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartSpend Expense Report</title>
+    <style>
+        body {
+            background: #222;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+        h1, h2 {
+            color: #ffc107;
+        }
+        select, input, button, .download {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+        }
+        button, .download {
+            background: #ffc107;
+            color: black;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #555;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #444;
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+
+<h1>SmartSpend Monthly Expense Report</h1>
+
+<form method="GET">
+    <select name="month">
+        {% for m in months %}
+        <option value="{{ m.num }}"
+            {% if m.num == selected_month %}selected{% endif %}>
+            {{ m.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <input type="number" name="year"
+           value="{{ selected_year }}"
+           min="2000" max="2100">
+
+    <button type="submit">View Report</button>
+    <a href="{% url 'expense_report' %}">
+    📊 View Expense Report
+</a>
+</form>
+
+<a class="download"
+   href="?month={{ selected_month }}&year={{ selected_year }}&download=pdf">
+    Download PDF
+</a>
+
+<h2>{{ month_name }} {{ selected_year }}</h2>
+<h2>Total Expenses: ₹{{ total_expense }}</h2>
+
+<h2>Category-wise Spending</h2>
+<table>
+    <tr>
+        <th>Category</th>
+        <th>Total Spent</th>
+    </tr>
+
+    {% for item in category_summary %}
+    <tr>
+        <td>{{ item.category__name }}</td>
+        <td>₹{{ item.total }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="2">No expenses found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Expense Transactions</h2>
+<table>
+    <tr>
+        <th>Category</th>
+        <th>Account</th>
+        <th>Amount</th>
+        <th>Notes</th>
+    </tr>
+
+    {% for exp in expenses %}
+    <tr>
+        <td>{{ exp.category.name }}</td>
+        <td>{{ exp.account.name }}</td>
+        <td>₹{{ exp.amount }}</td>
+        <td>{{ exp.notes }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No expenses found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

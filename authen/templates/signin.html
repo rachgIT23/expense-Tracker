@@ -1,0 +1,33 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="max-width:400px; margin:60px auto; padding:30px; border-radius:12px; background:#1a1a1a; color:#f1f1f1; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; box-shadow:0 5px 20px rgba(0,0,0,0.5); text-align:center;">
+
+    <h2 style="color:#ffd700;">🔑 Login Page</h2>
+
+    <form method="POST" style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
+        {% csrf_token %}
+
+        <input type="text" name="username" placeholder="👤 Username" required 
+               style="padding:10px; border-radius:8px; border:none; outline:none;">
+
+        <input type="password" name="password" placeholder="🔒 Password" required 
+               style="padding:10px; border-radius:8px; border:none; outline:none;">
+
+        <button type="submit" 
+                style="padding:10px 20px; font-size:16px; border:none; border-radius:8px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s;"
+                onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">
+                🚀 Login
+        </button>
+    </form>
+
+    <p style="margin-top:20px; font-size:14px;">
+        Don't have an account? 
+        <a href="{% url 'signup' %}" 
+           style="padding:5px 10px; background:#ffd700; color:#1a1a1a; border-radius:8px; text-decoration:none; font-weight:bold; transition:0.3s;"
+           onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">
+           📝 Register
+        </a>
+    </p>
+</div>
+{% endblock %}

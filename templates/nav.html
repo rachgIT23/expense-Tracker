@@ -1,0 +1,74 @@
+<nav class="navbar" style="background:#1a1a1a; padding:15px 20px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; box-shadow:0 4px 15px rgba(0,0,0,0.5); transition: all 0.4s ease-in-out;">
+    <!-- Logo -->
+    <div class="logo" style="display:flex; align-items:center; gap:10px; font-size:1.5rem; color:#ffd700; font-weight:bold; cursor:default; transition: transform 0.3s ease-in-out;" onmouseover="this.style.transform='scale(1.1)';" onmouseout="this.style.transform='scale(1)';">
+        💰 <span>Finance Tracker</span>
+    </div>
+
+    <!-- Menu -->
+    {% if user.is_authenticated %}
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'expense_list' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ffea00'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ffd700'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">📝 Expenses</button>
+        </a>
+        <a href="{% url 'budget_list' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ffea00'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ffd700'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">📊 Budgets</button>
+        </a>
+        <a href="{% url 'account_list' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ffea00'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ffd700'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">🏦 Accounts</button>
+        </a>
+        <a href="{% url 'category_list' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ffea00'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ffd700'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">🗂️ Categories</button>
+        </a>
+        <a href="{% url 'profile' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ffea00'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ffd700'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">👤 Profile</button>
+        </a>
+        <a href="{% url 'signout' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ff4d4d; color:#fff; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.3);" 
+                onmouseover="this.style.background='#ff6666'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.5)';" 
+                onmouseout="this.style.background='#ff4d4d'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.3)';">🚪 Logout</button>
+        </a>
+    </div>
+    {% else %}
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'signup' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s;" 
+                onmouseover="this.style.background='#ffea00';" onmouseout="this.style.background='#ffd700';">📝 Register</button>
+        </a>
+        <a href="{% url 'signin' %}">
+            <button style="padding:8px 15px; border:none; border-radius:10px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s;" 
+                onmouseover="this.style.background='#ffea00';" onmouseout="this.style.background='#ffd700';">🔑 Login</button>
+        </a>
+    </div>
+    {% endif %}
+</nav>
+
+
+
+<!--
+it is for a finance tracker add animations,transition for this <nav class="navbar" >
+        <div class="logo" >
+            📰 <span style="font-weight:bold;">Finance Tracker</span>
+        
+            {% if user.is_authenticated %}
+                <a href="{% url 'expense_list' %}"><button>Expenses</button></a>
+                <a href="{% url 'budget_list' %}"><button>Budgets</button></a> 
+                <a href="{% url 'account_list' %}"><button>Accounts</button></a> 
+                <a href="{% url 'category_list' %}"><button>Categories</button></a>
+                <a href="{% url 'profile' %}"><button>Profile</button></a>
+                <a href="{% url 'signout' %}"><button>Logout</button></a>
+            {% else %}
+                <a href="{% url 'signup' %}"><button>Register</button></a>
+                <a href="{% url 'signin' %}"><button>Login</button></a>
+            {% endif %}
+        </div>
+    </nav>-->

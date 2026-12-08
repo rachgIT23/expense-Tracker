@@ -1,0 +1,112 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="max-width:1200px; margin:30px auto; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#f1f1f1;">
+
+    <h2 style="color:#ffd700; text-shadow:1px 1px 3px #000;">📊 My Expenses</h2>
+    <a href="{% url 'expense_create' %}" style="display:inline-block; margin-bottom:20px; padding:8px 15px; background:#ffd700; color:#1a1a1a; border-radius:8px; text-decoration:none; font-weight:bold; transition:0.3s;" onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">➕ Add Expense</a>
+
+    <!-- Month Filter -->
+    <form method="GET" style="margin-bottom:20px;">
+        <label style="font-weight:bold; margin-right:10px;">Select Month:</label>
+        <select name="month" onchange="this.form.submit()" style="padding:6px 10px; border-radius:8px; border:none; outline:none;">
+            {% for m in months %}
+                <option value="{{ m.num }}" {% if m.num == current_month %}selected{% endif %}>{{ m.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <!-- Search Input -->
+    <label for="expense-search" style="font-weight:bold;">Search Expenses:</label>
+    <input type="text" id="expense-search" placeholder="Type keyword, e.g., Food, Uber, Sep, Cash, 100" style="padding:6px 10px; border-radius:8px; border:none; outline:none; width:250px; margin-left:10px;">
+    <br><br>
+
+    {% if expenses %}
+    <table id="expenses-table" style="width:100%; border-collapse:collapse; box-shadow:0 4px 10px rgba(0,0,0,0.5);">
+        <thead style="background:#333; color:#ffd700;">
+            <tr>
+                <th style="padding:10px; text-align:left;">Category</th>
+                <th style="padding:10px; text-align:left;">Account</th>
+                <th style="padding:10px; text-align:left;">Amount</th>
+                <th style="padding:10px; text-align:left;">Budget Limit</th>
+                <th style="padding:10px; text-align:left;">Total Spent</th>
+                <th style="padding:10px; text-align:left;">Status</th>
+                <th style="padding:10px; text-align:left;">Month</th>
+                <th style="padding:10px; text-align:left;">Note</th>
+                <th style="padding:10px; text-align:left;">Actions</th>
+            </tr>
+        </thead>
+        <tbody style="background:#1a1a1a; color:#f1f1f1;">
+        {% for expense in expenses %}
+        <tr style="transition: all 0.3s; cursor:pointer;" onmouseover="this.style.background='#2c2c2c'" onmouseout="this.style.background='#1a1a1a'">
+            <td class="category" style="padding:8px;">{{ expense.category.name }}</td>
+            <td class="account" style="padding:8px;">{{ expense.account.name }}</td>
+            <td class="amount" style="padding:8px;">{{ expense.amount }}</td>
+            <td style="padding:8px;">{% if expense.budget_limit %}{{ expense.budget_limit }}{% else %}-{% endif %}</td>
+            <td style="padding:8px;">{% if expense.total_spent %}{{ expense.total_spent }}{% else %}-{% endif %}</td>
+            <td style="padding:8px;">
+                {% if expense.status %}
+    {% if expense.status == "remaining" %}
+        <span style="color:{{ expense.status_color }}; font-weight:bold;">
+            Remaining: {{ expense.value }}
+        </span>
+    {% elif expense.status == "exceeded" %}
+        <span style="color:red; font-weight:bold;">
+            Exceeded by {{ expense.value }}
+        </span>
+    {% endif %}
+{% else %}
+                    -
+                {% endif %}
+            </td>
+            <td class="month" style="padding:8px;">{{ expense.month }} {{ expense.year }}</td>
+            <td class="note" style="padding:8px;">{{ expense.notes }}</td>
+            <td style="padding:8px;">
+                <a href="{% url 'expense_update' expense.id %}" style="color:#ffd700; text-decoration:none; margin-right:5px;" onmouseover="this.style.color='#ffea00'" onmouseout="this.style.color='#ffd700'">✏️ Edit</a> |
+                <a href="{% url 'expense_delete' expense.id %}" style="color:#ff4d4d; text-decoration:none; margin-left:5px;" onmouseover="this.style.color='#ff6666'" onmouseout="this.style.color='#ff4d4d'">🗑️ Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:red; font-weight:bold;">No expenses found for this month.</p>
+    {% endif %}
+
+    <!-- Smart Search Script -->
+    <script>
+    const searchInput = document.getElementById('expense-search');
+    const table = document.getElementById('expenses-table');
+    if(table){
+        const tbody = table.tBodies[0];
+        const rows = tbody.getElementsByTagName('tr');
+
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.toLowerCase();
+
+            for (let i = 0; i < rows.length; i++) {
+                const categoryText = rows[i].querySelector('.category')?.textContent.toLowerCase() || '';
+                const accountText = rows[i].querySelector('.account')?.textContent.toLowerCase() || '';
+                const noteText = rows[i].querySelector('.note')?.textContent.toLowerCase() || '';
+                const monthText = rows[i].querySelector('.month')?.textContent.toLowerCase() || '';
+                const amountText = rows[i].querySelector('.amount')?.textContent.toLowerCase() || '';
+
+                if (
+                    categoryText.includes(query) ||
+                    accountText.includes(query) ||
+                    noteText.includes(query) ||
+                    monthText.includes(query) ||
+                    amountText.includes(query)
+                ) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        });
+    }
+    </script>
+    <br>
+    <a href="{% url 'home' %}" style="display:inline-block; padding:8px 15px; background:#ffd700; color:#1a1a1a; border-radius:8px; text-decoration:none; font-weight:bold; transition:0.3s;" onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">🏠 View Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+
+</head>
+<body style="margin:0; padding:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a1a 0%, #2c2c2c 100%); color:#f1f1f1;">
+
+    {% include 'nav.html' %}
+
+    <center style="margin-top:20px;">
+         <!-- # MESSAGE MODULE -->
+        <div id="messages" style="margin-bottom:20px; padding:10px; border-radius:8px; background: rgba(0, 0, 0, 0.5); color:rgb(26, 219, 5); font-weight:bold; display:inline-block; transition: all 0.5s ease-in-out;">
+            
+            {% for i in messages %}
+                <p style="margin:5px 0;">{{ i }}</p>
+            {% endfor %}
+
+        </div>
+        <script>
+            setTimeout(function(){
+                document.getElementById('messages').style.display='none';
+            },5000);
+        </script>
+
+        {% block content %}
+        {% endblock %}
+    </center>
+    
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="max-width:800px; margin:50px auto; padding:25px; border-radius:12px; background:#1a1a1a; color:#f1f1f1; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align:center; box-shadow:0 5px 20px rgba(0,0,0,0.5);">
+    
+    {% if user.is_authenticated %}
+        <marquee><h1 style="color:#ffd700;">💰 Welcome to Finance Tracker, {{ user.username }}!</h1></marquee>
+        <p style="font-size:18px; margin:20px 0;">Track your expenses, set budgets, and manage your finances easily! 📊💸</p>
+
+        <div style="margin-top:30px;">
+            <a href="{% url 'expense_list' %}" style="display:inline-block; margin:10px; padding:10px 20px; background:#ffd700; color:#1a1a1a; border-radius:10px; text-decoration:none; font-weight:bold; transition:0.3s;"
+                onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">📋 My Expenses</a>
+
+            <a href="{% url 'budget_list' %}" style="display:inline-block; margin:10px; padding:10px 20px; background:#ffd700; color:#1a1a1a; border-radius:10px; text-decoration:none; font-weight:bold; transition:0.3s;"
+                onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">📊 Budgets</a>
+
+            <a href="{% url 'account_list' %}" style="display:inline-block; margin:10px; padding:10px 20px; background:#ffd700; color:#1a1a1a; border-radius:10px; text-decoration:none; font-weight:bold; transition:0.3s;"
+                onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">🏦 Accounts</a>
+        </div>
+
+    {% else %}
+        <a href="{% url 'signup' %}" style="display:inline-block; margin:10px; padding:10px 20px; background:#ffd700; color:#1a1a1a; border-radius:10px; text-decoration:none; font-weight:bold; transition:0.3s;"
+            onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">📝 Register</a>
+        
+        <a href="{% url 'signin' %}" style="display:inline-block; margin:10px; padding:10px 20px; background:#ffd700; color:#1a1a1a; border-radius:10px; text-decoration:none; font-weight:bold; transition:0.3s;"
+            onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">🔑 Login</a>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="max-width:600px; margin:40px auto; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#f1f1f1; background:#1a1a1a; padding:25px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.5);">
+
+    <h2 style="text-align:center; color:#ffd700; margin-bottom:25px;">{% if expense %}✏️ Update Expense{% else %}💸 Add Expense{% endif %}</h2>
+
+    <form method="POST" style="display:flex; flex-direction:column; gap:15px;">
+        {% csrf_token %}
+
+        <!-- Category -->
+        <label style="font-weight:bold;">🗂 Category:</label>
+        <select name="category" id="category-select" required style="padding:6px 10px; border-radius:8px; border:none; outline:none;">
+            <option value="">Select Category</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if expense and expense.category.id == cat.id %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Note Field -->
+        <label style="font-weight:bold;">📝 Note:</label>
+        <textarea name="note" id="note" rows="3" cols="40" placeholder="Optional details about this expense" style="padding:6px 10px; border-radius:8px; border:none; outline:none; resize:none;">{% if expense and expense.notes %}{{ expense.notes }}{% endif %}</textarea>
+        <small id="ai-suggestion" style="color: #00ff99;"></small>
+
+        <!-- Account -->
+        <label style="font-weight:bold;">🏦 Account:</label>
+        <select name="account" required style="padding:6px 10px; border-radius:8px; border:none; outline:none;">
+            <option value="">Select Account</option>
+            {% for acc in accounts %}
+                <option value="{{ acc.id }}" {% if expense and expense.account.id == acc.id %}selected{% endif %}>
+                    {{ acc.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Amount -->
+        <label style="font-weight:bold;">💰 Amount:</label>
+        <input type="number" step="0.01" name="amount" id="amount" value="{% if expense %}{{ expense.amount }}{% endif %}" required style="padding:6px 10px; border-radius:8px; border:none; outline:none;">
+
+        <!-- Month -->
+        <label style="font-weight:bold;">📅 Month:</label>
+        <select name="month" required style="padding:6px 10px; border-radius:8px; border:none; outline:none;">
+            <option value="Jan" {% if expense and expense.month == "Jan" %}selected{% endif %}>Jan</option>
+            <option value="Feb" {% if expense and expense.month == "Feb" %}selected{% endif %}>Feb</option>
+            <option value="Mar" {% if expense and expense.month == "Mar" %}selected{% endif %}>Mar</option>
+            <option value="Apr" {% if expense and expense.month == "Apr" %}selected{% endif %}>Apr</option>
+            <option value="May" {% if expense and expense.month == "May" %}selected{% endif %}>May</option>
+            <option value="Jun" {% if expense and expense.month == "Jun" %}selected{% endif %}>Jun</option>
+            <option value="Jul" {% if expense and expense.month == "Jul" %}selected{% endif %}>Jul</option>
+            <option value="Aug" {% if expense and expense.month == "Aug" %}selected{% endif %}>Aug</option>
+            <option value="Sep" {% if expense and expense.month == "Sep" %}selected{% endif %}>Sep</option>
+            <option value="Oct" {% if expense and expense.month == "Oct" %}selected{% endif %}>Oct</option>
+            <option value="Nov" {% if expense and expense.month == "Nov" %}selected{% endif %}>Nov</option>
+            <option value="Dec" {% if expense and expense.month == "Dec" %}selected{% endif %}>Dec</option>
+        </select>
+
+        <!-- Submit Button -->
+        <button type="submit" style="padding:10px 15px; border:none; border-radius:8px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s;" onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">{% if expense %}✅ Update{% else %}💾 Save{% endif %} Expense</button>
+    </form>
+
+    <br>
+    <a href="{% url 'home' %}" style="display:inline-block; padding:8px 15px; background:#ffd700; color:#1a1a1a; border-radius:8px; text-decoration:none; font-weight:bold; transition:0.3s;" onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">🏠 View Dashboard</a>
+</div>
+
+<script>
+const keywords = {
+    "Food": ["pizza","restaurant","burger","dominos","food","meal","cafe","coffee","snack","sandwich","chicken","mcdonald","kfc","swiggy","zomato","beverage"],
+    "Travel": ["uber","ola","train","flight","taxi","bus","cab","travel","metro","ticket","petrol","diesel","fuel","airline"],
+    "Shopping": ["amazon","flipkart","myntra","clothes","shopping","dress","jewelry","shoes","bag","furniture","appliances","electronics"],
+    "Bills": ["electricity","water","internet","wifi","recharge","bill","mobile","gas","phone","broadband","dth"],
+    "Entertainment": ["netflix","prime","movie","cinema","music","spotify","hotstar","theater","concert","game","playstation","xbox","cricket","football"],
+    "Health": ["hospital","doctor","medicine","pharmacy","chemist","clinic","health","fitness","gym","yoga","workout","surgery"],
+    "Education": ["tuition","college","school","exam","course","udemy","coursera","book","stationery","training","university"],
+    "Groceries": ["supermarket","grocery","vegetable","fruit","milk","bread","rice","dal","walmart","bigbasket","mart","market"],
+    "Rent": ["rent","landlord","apartment","flat","house","lease"],
+    "Other": ["misc","general","other","uncategorized"]
+};
+
+const noteField = document.getElementById('note');
+const suggestion = document.getElementById('ai-suggestion');
+const categorySelect = document.getElementById('category-select');
+
+noteField.addEventListener('input', () => {
+    const text = noteField.value.toLowerCase();
+    let categoryScores = {};
+    for (const cat in keywords) categoryScores[cat] = 0;
+
+    for (const [cat, words] of Object.entries(keywords)) {
+        for (const word of words) {
+            if (text.includes(word)) categoryScores[cat] += 1;
+        }
+    }
+
+    let suggestedCategory = '';
+    let maxScore = 0;
+    for (const [cat, score] of Object.entries(categoryScores)) {
+        if (score > maxScore) {
+            maxScore = score;
+            suggestedCategory = cat;
+        }
+    }
+
+    if (maxScore > 0) {
+        suggestion.textContent = `💡 Suggested Category: ${suggestedCategory}`;
+        for (let option of categorySelect.options) {
+            if (option.text === suggestedCategory) {
+                option.selected = true;
+                break;
+            }
+        }
+    } else {
+        suggestion.textContent = '';
+        categorySelect.value = "";
+    }
+});
+</script>
+{% endblock %}

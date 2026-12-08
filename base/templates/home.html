@@ -1,0 +1,273 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="max-width:1000px; margin:50px auto; text-align:center; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#f1f1f1;">
+
+    <h1 style="font-size:2.5rem; margin-bottom:25px; color:#ffd700; text-shadow:1px 1px 3px #000;">💰 Finance Dashboard</h1>
+
+    <!-- Month Selector -->
+    <form method="GET" style="margin-bottom:30px;">
+        <label style="font-weight:bold; margin-right:10px;">Select Month:</label>
+        <select name="month" style="padding:6px 10px; border-radius:8px; border:none; outline:none; margin-right:10px;">
+            {% for m in months %}
+                {% if m.num|stringformat:"s" == current_month|stringformat:"s" %}
+                    <option value="{{ m.num }}" selected>{{ m.name }}</option>
+                {% else %}
+                    <option value="{{ m.num }}">{{ m.name }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <button type="submit" style="padding:7px 15px; border:none; border-radius:8px; background:#ffd700; color:#1a1a1a; font-weight:bold; cursor:pointer; transition:0.3s;" onmouseover="this.style.background='#ffea00'" onmouseout="this.style.background='#ffd700'">Show</button>
+    </form>
+
+    <!-- Month Display -->
+    <p style="margin-bottom:20px; font-size:1.1rem;">
+        Month: 
+        {% if current_month == 1 %}January{% elif current_month == 2 %}February{% elif current_month == 3 %}March
+        {% elif current_month == 4 %}April{% elif current_month == 5 %}May{% elif current_month == 6 %}June
+        {% elif current_month == 7 %}July{% elif current_month == 8 %}August{% elif current_month == 9 %}September
+        {% elif current_month == 10 %}October{% elif current_month == 11 %}November{% elif current_month == 12 %}December
+        {% endif %} {{ current_year }}
+    </p>
+
+    <h2 style="color:#ffd700; margin-bottom:30px;">Total Expenses: ₹{{ total_expense }}</h2>
+
+    {% if no_expenses %}
+        <p style="color:red; font-weight:bold;">No expenses found for this month.</p>
+    {% else %}
+
+    <!-- Budget Status Cards -->
+    <h3 style="color:#ffd700; margin-bottom:15px;">Budget Status per Category</h3>
+    <div id="budget-container" style="text-align:left; margin-bottom:40px;"></div>
+
+    <!-- Account-wise Detailed Analysis -->
+    <h3 style="color:#ffd700; margin-bottom:15px;">Account-wise Spending</h3>
+    <div id="account-container" style="text-align:left; margin-bottom:40px;"></div>
+
+    <!-- Pie Chart: Category Expenses -->
+    <h3 style="color:#ffd700; margin-bottom:15px;">💹 Expenses Distribution by Category</h3>
+    <center>
+    <canvas id="pieChartExpenses" width="400" height="400" style="background:#1a1a1a; border-radius:12px; padding:10px;"></canvas></center>
+
+    <!-- Monthly Highlights -->
+    <div style="margin-top:40px;">
+        <h3 style="color:#ffd700;">Monthly Highlights</h3>
+        {% if highlights %}
+            <ul style="text-align:left; list-style-type:circle; padding-left:20px;">
+            {% for h in highlights %}
+                <li style="margin-bottom:8px;">
+                    Your {{ h.category }} expenses are
+                    {% if h.increase %}
+                        <strong style="color: red;">{{ h.change_percent }}% higher</strong>
+                    {% else %}
+                        <strong style="color: green;">{{ h.change_percent }}% lower</strong>
+                    {% endif %}
+                    than last month.
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No significant changes this month.</p>
+        {% endif %}
+    </div>
+
+    {% endif %} <!-- End no_expenses check -->
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const categorySummary = JSON.parse('{{ category_summary_json|safe }}');
+    const pieData = JSON.parse('{{ pie_expense_json|safe }}');
+    const accountSummary = JSON.parse('{{ account_summary_json|safe }}');
+
+    // === Budget Status Cards ===
+    const budgetContainer = document.getElementById('budget-container');
+    categorySummary.forEach(item => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '15px';
+        div.style.animation = 'fadeIn 0.5s ease-in-out';
+        div.style.transition = 'all 0.3s ease-in-out';
+        div.innerHTML = `<strong>${item.category}:</strong>
+            ${item.status != 'no_budget' ? `
+            <div style="background:#333; border-radius:8px; height:25px; width:100%; position:relative; overflow:hidden;">
+                <div style="width:${item.percentage_used}%; 
+background:${item.status === 'exceeded' ? '#ef4444' : Number(item.percentage_used) >= 80 ? '#f59e0b' : '#22c55e'};
+ height:100%; border-radius:8px; text-align:right; color:white; padding-right:5px; line-height:25px; transition:width 0.7s ease-in-out;">
+                    ${item.percentage_used}%</div>
+            </div>
+            
+<small style="color:${item.status === 'exceeded' ? 'red' : item.percentage_used >= 80 ? 'orange' : 'white'};">
+    ${item.status === 'exceeded'
+        ? 'Exceeded by: ₹' + item.remaining_value
+        : item.percentage_used >= 80
+            ? '⚠️ Warning! Only ₹' + item.remaining_value + ' remaining in your budget!'
+            : 'Remaining: ₹' + item.remaining_value}
+</small>`
+
+            : `<span>No budget set</span>`}`;
+        budgetContainer.appendChild(div);
+    });
+
+    // === Account-wise Detailed Cards ===
+    const accountContainer = document.getElementById('account-container');
+    accountSummary.forEach(item => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '15px';
+        div.style.animation = 'fadeIn 0.5s ease-in-out';
+        div.style.transition = 'all 0.3s ease-in-out';
+        div.innerHTML = `<strong>${item.account}</strong> (Balance: ₹${item.balance})<br>
+            <div style="background:#333; border-radius:8px; height:25px; width:100%; position:relative; overflow:hidden;">
+                <div style="width:${item.percentage_used}%; background:${item.remaining < 0 ? '#ef4444' : item.percentage_used >= 80 ? '#f59e0b' : '#22c55e'}; height:100%; border-radius:8px; text-align:right; color:white; padding-right:5px; line-height:25px; transition:width 0.7s ease-in-out;">
+                    ${item.percentage_used}%</div>
+            </div>
+            <small>Spent: ₹${item.spent}, Remaining: ₹${item.remaining}</small>`;
+        accountContainer.appendChild(div);
+    });
+
+    // === Pie Chart ===
+    const pieLabels = pieData.map(item => item.category);
+    const pieValues = pieData.map(item => item.value);
+    const totalExpense = pieValues.reduce((a,b)=>a+b,0);
+    const ctxPie = document.getElementById('pieChartExpenses').getContext('2d');
+
+    new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                data: pieValues,
+                backgroundColor: pieLabels.map((_, i) => `hsl(${i * 50}, 70%, 60%)`)
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color:'#ffd700' } },
+                tooltip: { 
+                    callbacks: {
+                        label: function(context) {
+                            const percent = totalExpense ? ((context.raw/totalExpense)*100).toFixed(2) : 0;
+                            return `${context.label}: ₹${context.raw} (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<!-- Fade-in animation keyframe -->
+<style>
+@keyframes fadeIn {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+}
+</style>
+
+<details style="margin: 30px auto; max-width: 950px;">
+
+    <summary style="
+        background: #ffc107;
+        color: black;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        text-align: center;
+    ">
+        📊 View Expense Report
+    </summary>
+
+    <div style="
+        background: #242424;
+        color: white;
+        padding: 25px;
+        margin-top: 15px;
+        border-radius: 12px;
+    ">
+
+        <h2 style="color: #ffc107;">
+            SmartSpend Monthly Expense Report
+        </h2>
+
+        <p>
+            Month: {{ current_month }} / {{ current_year }}
+        </p>
+
+        <h2 style="color: #4ade80;">
+            Total Expenses: ₹{{ total_expense|floatformat:2 }}
+        </h2>
+
+        <h3 style="color: #c084fc;">
+            Category-wise Spending
+        </h3>
+
+        <table style="width:100%; border-collapse:collapse;">
+            <tr style="background:#7c3aed; color:white;">
+                <th style="padding:10px;">Category</th>
+                <th style="padding:10px;">Budget</th>
+                <th style="padding:10px;">Spent</th>
+            </tr>
+
+            {% for item in report_categories %}
+            <tr>
+                <td style="padding:10px;">{{ item.category }}</td>
+                <td style="padding:10px;">
+                    ₹{{ item.budget|floatformat:2 }}
+                </td>
+                <td style="padding:10px;">
+                    ₹{{ item.spent|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3 style="color:#5eead4;">
+            Detailed Expenses
+        </h3>
+
+        <table style="width:100%; border-collapse:collapse;">
+            <tr style="background:#0f766e; color:white;">
+                <th style="padding:10px;">Category</th>
+                <th style="padding:10px;">Account</th>
+                <th style="padding:10px;">Amount</th>
+                <th style="padding:10px;">Notes</th>
+            </tr>
+
+            {% for exp in report_expenses %}
+            <tr>
+                <td style="padding:10px;">{{ exp.category.name }}</td>
+                <td style="padding:10px;">{{ exp.account.name }}</td>
+                <td style="padding:10px;">
+                    ₹{{ exp.amount }}
+                </td>
+                <td style="padding:10px;">{{ exp.notes }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="padding:10px;">
+                    No expenses found.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div style="text-align:center; margin-top:25px;">
+            <a href="{% url 'expense_report' %}?month={{ current_month }}&year={{ current_year }}&download=pdf"
+               style="
+                   background:#22c55e;
+                   color:white;
+                   padding:12px 24px;
+                   border-radius:8px;
+                   text-decoration:none;
+                   font-weight:bold;
+               ">
+                📥 Download Colorful PDF
+            </a>
+        </div>
+
+    </div>
+</details>
+
+{% endblock %}
